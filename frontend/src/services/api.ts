@@ -4,7 +4,7 @@ import type {
   DistrictProfile, DataQualityIssue, Meta, DivergenceRow, RankRow,
 } from '../types';
 
-const BASE = '/api';
+const BASE = import.meta.env.VITE_API_BASE || '/api';
 
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(`${BASE}${path}`);
