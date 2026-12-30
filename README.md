@@ -1,74 +1,258 @@
 # Crime Hotspot Intelligence
 
-**District-level analysis of Malaysia's recorded crime, 2016–2023.** Concentration, archetypes, the MCO-period shift, and districts moving against the national trend — in one interactive dashboard backed by a real analytics pipeline.
+**A data-driven crime analytics platform for exploring recorded crime patterns across Malaysia.**
 
-> Analyses *recorded* crime only. No per-capita rates, no causation, no safe/dangerous labels.
+Crime Hotspot Intelligence analyses district-level crime data from **2016 to 2023** to uncover trends, identify areas of concentration, compare district profiles, and investigate changes in recorded crime over time.
+
+Built with **Python, FastAPI, React, and TypeScript**, the platform combines statistical analysis, machine learning, and interactive visualisation into a single analytics dashboard.
+
+> **Scope:** This project analyses recorded crime, not actual crime prevalence. It does not calculate per-capita crime rates, establish causation, or classify locations as safe or dangerous.
 
 ---
 
-## Highlights
+## Key Findings
 
-- **Gini 0.592** — crime is *moderately* concentrated, not 80/20. Top 10 districts = 28.4%; 80% needs 54 of 156.
-- **3 district archetypes** from K-Means on crime mix (weak separation, ARI 0.99) — a gradient, not clean clusters.
-- **−38%** recorded crime from pre-MCO to MCO; **−46%** by 2023 (no rebound).
-- **141** district–crime-type series rising against the national trend (2022→2023).
-- **18 passing tests**, including a check that the data reconstructs the official national totals exactly (no double counting).
-
-| | |
+| Metric | Finding |
 |---|---|
+| Total recorded crimes | **605,497** |
+| Districts analysed | **156** |
+| States and federal territories | **14** |
+| Study period | **2016–2023** |
+| Gini coefficient | **0.592** |
+| Top 10 district share | **28.4%** |
+| District–crime-type series rising against the national trend | **141** |
+| Automated tests passing | **18** |
+
+### What the analysis reveals
+
+- **Crime concentration:** Recorded crime is unevenly distributed across districts. The top 10 districts account for 28.4% of recorded cases, while 54 districts account for 80%.
+- **District profiling:** K-Means identifies three broad district archetypes based on crime composition, although the clusters have weak separation and should be interpreted as a gradient rather than distinct categories.
+- **MCO-period changes:** Recorded crime declined by 38% from the pre-MCO period to the MCO period, and remained 46% below the pre-MCO level by 2023.
+- **Local divergence:** 141 district–crime-type combinations increased between 2022 and 2023 despite the overall national trend.
 
 ---
 
-## Setup
+## Platform Features
 
-### Backend
+- **National Crime Overview** — Explore national-level crime statistics and yearly trends.
+- **District Analysis** — Compare districts and examine their contribution to recorded crime.
+- **Crime Concentration** — Investigate inequality and distribution using Gini, Lorenz, and Pareto analysis.
+- **District Archetypes** — Explore district profiles using unsupervised machine learning.
+- **MCO Impact Analysis** — Compare recorded crime across pre-MCO, MCO, and post-MCO periods.
+- **Trend Divergence** — Identify district and crime-type combinations that move differently from the national trend.
+- **Geospatial Visualisation** — Explore state-level crime distributions using official geographical boundaries.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite |
+| Visualisation | Apache ECharts |
+| Backend | Python, FastAPI |
+| Data Processing | pandas, NumPy |
+| Statistical Analysis | SciPy, statsmodels |
+| Machine Learning | scikit-learn |
+| Database Layer | SQLAlchemy, PostgreSQL |
+| Testing | pytest |
+| Deployment | Vercel, Render |
+
+---
+
+## System Architecture
+
+The platform follows a modular frontend–backend architecture.
+
+```text
+                  USER
+                   |
+                   v
+        +----------------------+
+        |   React Dashboard    |
+        |  TypeScript + Vite   |
+        +----------------------+
+                   |
+              REST API
+                   |
+                   v
+        +----------------------+
+        |      FastAPI         |
+        |    API Endpoints     |
+        +----------------------+
+                   |
+                   v
+        +----------------------+
+        |   Analytics Engine   |
+        |                      |
+        |  Statistical Models  |
+        |  ML Algorithms       |
+        |  Trend Analysis      |
+        +----------------------+
+                   |
+                   v
+        +----------------------+
+        |     Data Layer       |
+        |                      |
+        |  Crime Dataset       |
+        |  Geographic Data     |
+        |  Precomputed Results |
+        +----------------------+
+```
+
+### Data Processing Workflow
+
+1. **Data ingestion** — Load district-level recorded crime data and geographical boundary files.
+2. **Data preparation** — Validate, clean, and organise records at the district × crime type × year level.
+3. **Statistical analysis** — Calculate crime concentration, distributions, and period comparisons.
+4. **Machine learning** — Apply K-Means clustering and evaluate cluster separation.
+5. **Trend analysis** — Detect district-level changes and deviations from national trends.
+6. **API delivery** — Cache the analytical results and expose them through FastAPI endpoints.
+7. **Visualisation** — Present the results through an interactive React dashboard.
+
+---
+
+## Analytical Methods
+
+| Method | Purpose |
+|---|---|
+| Gini Coefficient | Measure the concentration of recorded crime across districts |
+| Lorenz Curve | Visualise inequality in crime distribution |
+| Pareto Analysis | Examine how much crime is accounted for by the highest-ranked districts |
+| K-Means Clustering | Group districts based on their crime composition |
+| Silhouette Score | Evaluate cluster separation |
+| Principal Component Analysis (PCA) | Explore patterns in multidimensional crime profiles |
+| Period Comparison | Examine changes across pre-MCO, MCO, and post-MCO periods |
+| Median / MAD Robust Z-Score | Identify unusual district-level trend movements |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Python 3.12+
+- Node.js and npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Kishyaan/Crime-Hotspot-Intelligence.git
+cd Crime-Hotspot-Intelligence
+```
+
+### 2. Start the backend
+
 ```bash
 cd backend
+
 pip install -r requirements.txt
-uvicorn app.main:app --reload          # API at localhost:8000
-pytest -q                              # run tests
+
+uvicorn app.main:app --reload
 ```
 
-### Frontend
+The API will be available at:
+
+- API: `http://localhost:8000`
+- Interactive API documentation: `http://localhost:8000/docs`
+
+Run the backend tests:
+
+```bash
+pytest -q
+```
+
+### 3. Start the frontend
+
+Open another terminal:
+
 ```bash
 cd frontend
+
 npm install
-npm run dev                            # UI at localhost:5173
+
+npm run dev
 ```
 
-That's it — two folders, two setups.
+The dashboard will be available at:
 
-**Standalone dashboard** — open `backend/dashboard/dashboard.html` in any browser. Fully self-contained (analytics + charts + map embedded), no server needed.
+`http://localhost:5173`
+
+### 4. Configure the API URL
+
+For local development, create `frontend/.env.local`:
+
+```env
+VITE_API_BASE=http://localhost:8000/api
+```
+
+Restart the Vite development server after changing environment variables.
 
 ---
 
-## Project structure
+## Project Structure
 
-```
-backend/           Python — API + analytics + data
-  app/             FastAPI app, analytics engine (SP1–SP4)
-  data/            Source CSV, precomputed JSON, state GeoJSON
-  tests/           Data-integrity, statistics, ML and API tests
-  dashboard/       Self-contained single-file build + build script
-  research/        Notebook, figures, written report
-  database/        SQL schema
-
-frontend/          React + Vite + TypeScript dashboard (6 pages, ECharts)
-  src/             Components, pages, services, hooks
+```text
+Crime-Hotspot-Intelligence/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── analytics/
+│   │   ├── api/
+│   │   └── core/
+│   │
+│   ├── data/
+│   │   ├── crime_district.csv
+│   │   ├── processed/
+│   │   └── geographical/
+│   │
+│   ├── database/
+│   ├── dashboard/
+│   ├── research/
+│   ├── tests/
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── hooks/
+│   │
+│   ├── package.json
+│   └── vite.config.ts
+│
+└── README.md
 ```
 
 ---
 
-## How it works
+## Engineering Decisions
 
-- **Precompute once, serve fast.** The engine computes the full analytical bundle at startup and caches it; endpoints serve from cache.
-- **One source of truth.** Notebook, API and static dashboard all call `backend/app` — identical numbers by construction.
-- **No double counting.** Everything builds from the leaf grain (district × crime type × year). A test asserts the leaf reconstructs the official national series.
-- **Real boundaries only.** State choropleth from official DOSM GeoJSON (all 14 data-states matched).
+- **Single analytical source:** The API, research notebook, and standalone dashboard use the same backend analytics implementation to maintain consistent results.
+- **Precomputed analytics:** The analytical bundle is computed at startup and cached, reducing repeated calculations when API requests are received.
+- **Consistent data grain:** Analysis is built from district × crime type × year records to minimise aggregation errors and double counting.
+- **Data integrity testing:** Automated tests verify statistical calculations, API behaviour, and whether the underlying records reconstruct official national totals.
+- **Official geographical boundaries:** State-level visualisations use DOSM geographical boundary data, with all 14 data-states matched.
 
-**Methods:** Gini · Lorenz · Pareto · K-Means + silhouette + PCA · mean-annual period comparison · divergence + median/MAD robust Z.
+---
 
-**Stack:** React · Vite · TypeScript · ECharts · FastAPI · pandas · scikit-learn · SQLAlchemy · PostgreSQL.
+## Data Sources
 
-## Data
-District-level recorded crime, 2016–2023, from data.gov.my / DOSM; state boundaries from DOSM open geodata. Recorded crime ≠ actual crime. MIT licensed.
+- **Crime dataset:** [data.gov.my](https://data.gov.my/) — district-level recorded crime statistics, 2016–2023.
+- **Geographical data:** Department of Statistics Malaysia (DOSM) — official state boundary data.
+
+The analysis is limited by the coverage, definitions, and reporting practices of the source dataset.
+
+---
+
+## Deployment
+
+- **Live Dashboard:** https://crime-hotspot-intelligence.vercel.app
+- **Backend API:** https://crime-hotspot-api.onrender.com
+- **API Documentation:** https://crime-hotspot-api.onrender.com/docs
