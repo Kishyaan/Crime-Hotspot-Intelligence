@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Recorded crime is moderately concentrated, not 80/20",
+    "description": "The top 10 districts account for 28.43% of recorded crime; reaching 80% requires 54 of 156 districts.",
+    "metric": "Gini = 0.5921",
+    "period": "2016-2023",
+    "scope": "National",
+    "method": "Gini coefficient + cumulative contribution (Pareto)",
+    "caveat": "Reflects recorded volume, which tracks district size; not per-capita risk."
+  },
+  {
+    "title": "Highest-count district",
+    "description": "Petaling Jaya (Selangor) records the most crime of any district, 3.811% of the national total.",
+    "metric": "23,078 crimes",
+    "period": "2016-2023",
+    "scope": "Petaling Jaya",
+    "method": "District ranking by cumulative recorded crime",
+    "caveat": "High count does not imply high per-capita risk."
+  },
+  {
+    "title": "Recorded crime fell sharply into the MCO period",
+    "description": "Mean annual recorded crime changed -38.17% from pre-MCO (2016-2019) to the MCO period (2020-2021).",
+    "metric": "-38.17%",
+    "period": "pre->MCO",
+    "scope": "National",
+    "method": "Mean-annual comparison across defined periods",
+    "caveat": "Observational; the restriction period coincides with but is not proven to cause the change."
+  },
+  {
+    "title": "Largest district decline during MCO",
+    "description": "Nusajaya (Johor) changed -99.8% pre->MCO, -61.63 points relative to the national figure.",
+    "metric": "-99.8%",
+    "period": "pre->MCO",
+    "scope": "Nusajaya",
+    "method": "District vs national mean-annual change",
+    "caveat": "Mean annual basis; periods differ in length."
+  },
+  {
+    "title": "Dominant district archetype",
+    "description": "Cluster 'Break-in & general-theft' is the largest archetype (74 districts), led by Other theft (33.3% of its mean composition).",
+    "metric": "74 districts",
+    "period": "2016-2023",
+    "scope": "National",
+    "method": "K-Means (k=3) on crime-type proportions, silhouette-selected",
+    "caveat": "Statistical similarity of composition, not a risk grouping."
+  },
+  {
+    "title": "District moving against the national direction",
+    "description": "Temerloh solo robbery (unarmed) rose 700.0% in 2022-2023 while the national figure moved -7.83% (+707.83 pts divergence).",
+    "metric": "+707.83 pts",
+    "period": "2022->2023",
+    "scope": "Temerloh",
+    "method": "District-minus-national percentage-change divergence",
+    "caveat": "Based on 8 annual points; single-year divergence is volatile."
+  }
+]

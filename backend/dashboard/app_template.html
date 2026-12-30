@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Crime Hotspot Intelligence — Malaysia 2016–2023</title>
+<meta name="claude:search" content="An interactive analytics dashboard on Malaysia's district-level recorded crime, 2016 to 2023. Viewers filter by year, state and crime type and explore crime concentration (Gini, Lorenz, Pareto), K-Means district archetypes, the COVID-19 MCO-period change, and districts diverging from the national trend. A premium blue-to-purple glassmorphism SaaS dashboard with a state choropleth map, KPI cards and an evidence-based findings engine."/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<script>/*__ECHARTS__*/</script>
+<style>
+:root{
+  --blue:#4f6ef7; --blue-d:#3b55d9; --purple:#8b5cf6; --purple-d:#7c3aed;
+  --teal:#14b8a6; --coral:#f43f5e; --amber:#f59e0b; --grey:#64748b;
+  --ink:#1e213a; --ink-soft:#55597a; --line:rgba(30,33,58,.08);
+  --glass:rgba(255,255,255,.72); --glass-strong:rgba(255,255,255,.9);
+  --radius:20px; --shadow:0 10px 30px -12px rgba(49,46,129,.28), 0 2px 8px -2px rgba(49,46,129,.12);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+/* consistent thin, smooth scrollbars everywhere */
+*{scrollbar-width:thin;scrollbar-color:#c3c6e4 transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:#c3c6e4;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+*::-webkit-scrollbar-thumb:hover{background:#a3a7d2;background-clip:content-box}
+*::-webkit-scrollbar-track{background:transparent}
+body{
+  font-family:var(--font); color:var(--ink); -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1200px 700px at 12% -5%, #c7d2fe 0%, rgba(199,210,254,0) 55%),
+    radial-gradient(1100px 800px at 95% 8%, #ddd6fe 0%, rgba(221,214,254,0) 50%),
+    radial-gradient(900px 900px at 60% 110%, #bae6fd 0%, rgba(186,230,253,0) 55%),
+    linear-gradient(135deg,#eef2ff 0%,#f5f3ff 45%,#eff6ff 100%);
+  background-attachment:fixed; min-height:100vh;
+}
+.app{display:grid; grid-template-columns:230px 1fr; min-height:100vh}
+/* sidebar */
+.side{position:sticky; top:0; height:100vh; padding:22px 16px; display:flex; flex-direction:column; gap:6px;
+  backdrop-filter:blur(12px); background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.28));
+  border-right:1px solid var(--line)}
+.brand{display:flex; gap:11px; align-items:center; padding:4px 8px 18px}
+.brand .mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:var(--shadow);flex:none}
+.brand h1{font-size:15px;margin:0;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:10.5px;color:var(--ink-soft);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;
+  font-size:13.5px;font-weight:600;color:var(--ink-soft);transition:.18s}
+.nav button .ic{width:18px;text-align:center;font-size:15px;opacity:.85}
+.nav button:hover{background:rgba(79,110,247,.09);color:var(--ink)}
+.nav button.on{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:var(--shadow)}
+.nav button.on .ic{opacity:1}
+.side .foot{margin-top:auto;font-size:10.5px;color:var(--ink-soft);padding:10px 8px;line-height:1.5}
+/* main */
+.main{padding:22px 26px 60px;max-width:1500px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px;position:relative;z-index:50}
+.topbar .title h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.topbar .title p{margin:3px 0 0;color:var(--ink-soft);font-size:13px;max-width:640px;line-height:1.45}
+.filters{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.filt{display:flex;flex-direction:column;gap:3px}
+.filt label{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);font-weight:700;padding-left:2px}
+.filt select{appearance:none;border:1px solid var(--line);background:var(--glass-strong);border-radius:11px;
+  padding:7px 26px 7px 11px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;min-width:118px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2355597a' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.filt select:focus{outline:2px solid rgba(79,110,247,.4)}
+/* custom dropdown (replaces native select in the filter bar) */
+.dd{position:relative}
+.dd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:118px;width:100%;
+  border:1px solid var(--line);background:var(--glass-strong);border-radius:11px;padding:7px 11px;font:inherit;
+  font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dd-btn:hover{border-color:#c3c6e4}
+.dd.open .dd-btn{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,110,247,.15)}
+.dd-btn .chev{flex:none;transition:transform .18s}
+.dd.open .dd-btn .chev{transform:rotate(180deg)}
+.dd-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:60;min-width:100%;width:max-content;max-width:260px;
+  background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;animation:rise .16s ease both}
+.dd-panel[hidden]{display:none}
+.dd-search{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:12.5px;margin-bottom:6px}
+.dd-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,110,247,.15)}
+.dd-list{max-height:258px;overflow:auto}
+.dd-item{padding:8px 11px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .1s}
+.dd-item:hover,.dd-item.hi{background:rgba(79,110,247,.1)}
+.dd-item.sel{background:linear-gradient(135deg,rgba(79,110,247,.14),rgba(139,92,246,.14))}
+.dd-empty{padding:10px;font-size:12px;color:var(--ink-soft);text-align:center}
+.btn{border:1px solid var(--line);background:var(--glass-strong);border-radius:11px;padding:7px 13px;font:inherit;
+  font-size:12.5px;font-weight:700;color:var(--blue-d);cursor:pointer;height:34px;align-self:flex-end}
+.btn:hover{background:#fff}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:-6px 0 16px}
+.chip{font-size:11px;font-weight:600;color:var(--blue-d);background:rgba(79,110,247,.1);border:1px solid rgba(79,110,247,.18);
+  padding:4px 10px;border-radius:999px}
+.scope-note{font-size:11.5px;color:var(--ink-soft);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);
+  padding:7px 12px;border-radius:11px;margin:-4px 0 16px;display:flex;gap:8px;align-items:center}
+/* cards + grid */
+.grid{display:grid;gap:16px}
+.card{background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 18px 16px;position:relative;animation:rise .45s cubic-bezier(.2,.7,.3,1) both;
+  transition:transform .22s cubic-bezier(.2,.7,.3,1), box-shadow .22s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px -16px rgba(49,46,129,.34),0 3px 10px -2px rgba(49,46,129,.14)}
+.kpi:hover{transform:translateY(-3px) scale(1.012)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* staggered entrance within a grid */
+.grid>*{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+.grid>*:nth-child(1){animation-delay:.00s}.grid>*:nth-child(2){animation-delay:.05s}
+.grid>*:nth-child(3){animation-delay:.10s}.grid>*:nth-child(4){animation-delay:.15s}
+.grid>*:nth-child(5){animation-delay:.18s}.grid>*:nth-child(6){animation-delay:.21s}
+.kpi .v{transition:transform .2s}
+.card h3{margin:0 0 2px;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.card .sub{font-size:11.5px;color:var(--ink-soft);margin:0 0 12px;line-height:1.45}
+.kpi{display:flex;flex-direction:column;gap:3px;min-height:88px;justify-content:center}
+.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1;
+  background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi .l{font-size:11.5px;color:var(--ink-soft);font-weight:600}
+.kpi .d{font-size:11px;font-weight:700;margin-top:2px}
+.up{color:var(--coral)} .down{color:var(--teal)}
+.chart{width:100%}
+.flex{display:flex;gap:16px;flex-wrap:wrap}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tbl th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);
+  font-weight:700;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap;
+  position:sticky;top:0;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);z-index:1}
+table.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);transition:background .12s}
+table.tbl tbody tr{transition:background .12s}
+table.tbl tr:hover td{background:rgba(79,110,247,.06)}
+.tbl-wrap{max-height:430px;overflow:auto;border-radius:12px;scrollbar-width:thin;scrollbar-color:#c7c9e0 transparent;scroll-behavior:smooth}
+.tbl-wrap::-webkit-scrollbar,.combo-list::-webkit-scrollbar{width:9px;height:9px}
+.tbl-wrap::-webkit-scrollbar-thumb,.combo-list::-webkit-scrollbar-thumb{background:#c7c9e0;border-radius:99px;border:2px solid transparent;background-clip:content-box}
+.tbl-wrap::-webkit-scrollbar-thumb:hover,.combo-list::-webkit-scrollbar-thumb:hover{background:#a5a8cf;background-clip:content-box}
+.tbl-wrap::-webkit-scrollbar-track,.combo-list::-webkit-scrollbar-track{background:transparent}
+.badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.b-against{background:rgba(244,63,94,.12);color:#be123c}
+.b-with{background:rgba(100,116,139,.14);color:#475569}
+.b-decl{background:rgba(20,184,166,.14);color:#0f766e}
+.b-insuf{background:rgba(245,158,11,.14);color:#b45309}
+.b-anom{background:rgba(139,92,246,.14);color:#6d28d9}
+/* findings */
+.finding{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--glass-strong);cursor:pointer;transition:.18s}
+.finding:hover{box-shadow:var(--shadow)}
+.finding .ft{font-weight:800;font-size:13.5px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.finding .fm{font-size:18px;font-weight:800;color:var(--purple-d);letter-spacing:-.02em}
+.finding .fd{font-size:12.5px;color:var(--ink-soft);margin-top:6px;line-height:1.5}
+.finding .meta{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.7}
+.finding.open .meta{display:block}
+.finding .meta b{color:var(--ink)}
+.cap{font-size:11px;color:var(--ink-soft);font-style:italic;margin-top:8px;line-height:1.5}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(139,92,246,.12);color:var(--purple-d)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px}
+.legend span{font-size:11px;color:var(--ink-soft);display:inline-flex;align-items:center;gap:5px;line-height:1}
+.legend i{width:10px;height:10px;border-radius:3px;display:block;flex:none}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;font:inherit;font-size:13px;color:var(--ink);caret-color:var(--blue);transition:border-color .15s,box-shadow .15s}
+.search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,110,247,.15)}
+.search-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.search-row .search{flex:1;margin:0}
+.count{font-size:11.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+/* searchable combobox */
+.combo{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;max-height:320px;overflow:auto;
+  background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;
+  scrollbar-width:thin;scrollbar-color:#c7c9e0 transparent;animation:rise .18s ease both}
+.combo-list[hidden]{display:none}
+.combo-item{padding:9px 12px;border-radius:10px;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;transition:background .1s}
+.combo-item .st{color:var(--ink-soft);font-size:11.5px}
+.combo-item:hover,.combo-item.hi{background:rgba(79,110,247,.1)}
+.combo-item.sel{background:linear-gradient(135deg,rgba(79,110,247,.14),rgba(139,92,246,.14));font-weight:700}
+.combo-empty{padding:12px;font-size:12.5px;color:var(--ink-soft);text-align:center}
+.hide{display:none!important}
+.méthod h4{margin:18px 0 6px;font-size:14px;font-weight:800}
+.méthod p,.méthod li{font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;z-index:50;width:230px;transform:translateX(-110%);transition:.25s}
+  .side.open{transform:none}
+  .menu-btn{display:grid!important}
+}
+.menu-btn{display:none;position:fixed;top:14px;left:14px;z-index:60;width:42px;height:42px;place-items:center;
+  border-radius:12px;background:var(--glass-strong);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;font-size:18px}
+</style>
+</head>
+<body>
+<div class="menu-btn" onclick="document.querySelector('.side').classList.toggle('open')">☰</div>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">CHI</div>
+      <div><h1>Crime Hotspot<br>Intelligence</h1><span>Malaysia · 2016–2023</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="title"><h2 id="pgTitle"></h2><p id="pgDesc"></p></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="view"></div>
+  </main>
+</div>
+<script>
+const DATA = __DATA__;
+const GEO  = __GEO__;
+window.addEventListener('error',e=>console.warn(e.message));
+</script>
+<script>
+/* ============================ core state ============================ */
+const SUB = DATA.dims.subtypes;                      // [{key,label,category}]
+const SUBKEYS = SUB.map(s=>s.key);
+const DIST = DATA.dims.districts;                     // [{state,district}]
+const STATES = [...new Set(DIST.map(d=>d.state))].sort();
+const YEARS = [2016,2017,2018,2019,2020,2021,2022,2023];
+// consistent crime-type colour map (assault=warm, property=cool), fixed everywhere
+const PAL = {
+  causing_injury:'#f43f5e', murder:'#9f1239', rape:'#fb7185',
+  robbery_gang_armed:'#e11d48', robbery_gang_unarmed:'#f97316',
+  robbery_solo_armed:'#c026d3', robbery_solo_unarmed:'#d946ef',
+  break_in:'#8b5cf6', theft_other:'#4f6ef7', theft_vehicle_lorry:'#0ea5e9',
+  theft_vehicle_motorcar:'#14b8a6', theft_vehicle_motorcycle:'#2563eb'
+};
+const CLUSTER_COLORS=['#4f6ef7','#8b5cf6','#14b8a6','#f59e0b','#f43f5e','#0ea5e9'];
+const LAB = Object.fromEntries(SUB.map(s=>[s.key,s.label]));
+const CAT = Object.fromEntries(SUB.map(s=>[s.key,s.category]));
+const F = {y0:2016,y1:2023,state:'all',cat:'all',type:'all'};
+const charts=[];
+const fmt=n=>n.toLocaleString('en-US');
+const pct=n=>(n==null?'—':(n>0?'+':'')+n.toFixed(1)+'%');
+
+/* facts: [districtIdx, typeIdx, yearOffset, crimes] */
+function filteredFacts(){
+  return DATA.facts.filter(r=>{
+    const y=r[2]+2016; if(y<F.y0||y>F.y1) return false;
+    if(F.type!=='all'){ if(SUBKEYS[r[1]]!==F.type) return false; }
+    else if(F.cat!=='all'){ if(CAT[SUBKEYS[r[1]]]!==F.cat) return false; }
+    if(F.state!=='all'){ if(DIST[r[0]].state!==F.state) return false; }
+    return true;
+  });
+}
+function districtTotals(facts){
+  const m=new Map();
+  for(const r of facts){ m.set(r[0],(m.get(r[0])||0)+r[3]); }
+  return [...m.entries()].map(([i,c])=>({i,state:DIST[i].state,district:DIST[i].district,crimes:c}))
+    .sort((a,b)=>b.crimes-a.crimes);
+}
+function gini(vals){
+  const v=[...vals].sort((a,b)=>a-b);const n=v.length;if(!n)return 0;
+  let cum=0,s=v.reduce((a,b)=>a+b,0);if(!s)return 0;let run=0,acc=0;
+  for(const x of v){run+=x;acc+=run/s;}
+  return (n+1-2*acc)/n;
+}
+
+/* ============================ nav + chrome ============================ */
+const PAGES=[
+  {id:'overview', ic:'◉', t:'Overview', nav:'Overview', d:'Where crime sits and how it moved.'},
+  {id:'concentration', ic:'▣', t:'Concentration', nav:'Concentration', d:'How unevenly crime spreads across districts.'},
+  {id:'archetypes', ic:'❖', t:'Archetypes', nav:'Archetypes', d:'District groups by crime mix — not risk.'},
+  {id:'mco', ic:'◴', t:'MCO Impact', nav:'MCO Impact', d:'Crime before, during and after 2020–21.'},
+  {id:'divergence', ic:'⇅', t:'Divergence', nav:'Divergence', d:'Districts moving against the national trend.'},
+  {id:'explorer', ic:'⌕', t:'Explorer', nav:'Explorer', d:'Full profile for any district.'},
+];
+let PAGE='overview';
+const scoped={overview:1,concentration:1}; // pages that honour global filters
+function buildNav(){
+  document.getElementById('nav').innerHTML=PAGES.map(p=>
+    `<button data-p="${p.id}" class="${p.id===PAGE?'on':''}"><span class="ic">${p.ic}</span>${p.nav}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{PAGE=b.dataset.p;render();document.querySelector('.side').classList.remove('open');});
+  document.getElementById('foot').innerHTML=
+    `${DATA.meta.n_districts} districts · ${DATA.meta.n_states} states · 2016–23<br>`+
+    `Source: data.gov.my · recorded crime ≠ actual crime`;
+}
+const CHEV='<svg class="chev" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="#55597a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+function ddHTML(key,labelText,options,curVal,searchable){
+  const cur=options.find(o=>String(o.v)===String(curVal))||options[0];
+  return `<div class="filt"><label>${labelText}</label>
+    <div class="dd" id="dd-${key}">
+      <button class="dd-btn" id="ddb-${key}" type="button" aria-haspopup="listbox"><span>${cur.t}</span>${CHEV}</button>
+      <div class="dd-panel" id="ddp-${key}" hidden>
+        ${searchable?`<input class="dd-search" id="dds-${key}" placeholder="Search…" autocomplete="off" spellcheck="false"/>`:''}
+        <div class="dd-list" id="ddl-${key}" role="listbox"></div>
+      </div></div></div>`;
+}
+function wireDD(key,options,curVal,searchable,onPick){
+  const dd=document.getElementById('dd-'+key),btn=document.getElementById('ddb-'+key),
+        panel=document.getElementById('ddp-'+key),listEl=document.getElementById('ddl-'+key),
+        search=searchable?document.getElementById('dds-'+key):null;
+  let hi=0,view=options.slice();
+  const hl=()=>{listEl.querySelectorAll('.dd-item').forEach((n,j)=>n.classList.toggle('hi',j===hi));
+    const h=listEl.querySelector('.dd-item.hi'); if(h)h.scrollIntoView({block:'nearest'});};
+  const draw=(q)=>{
+    const ql=(q||'').trim().toLowerCase();
+    view=options.filter(o=>!ql||o.t.toLowerCase().includes(ql));
+    if(hi>=view.length)hi=view.length-1; if(hi<0)hi=0;
+    listEl.innerHTML=view.length?view.map((o,i)=>`<div class="dd-item ${String(o.v)===String(curVal)?'sel':''} ${i===hi?'hi':''}" data-v="${o.v}" role="option">${o.t}</div>`).join(''):`<div class="dd-empty">No match</div>`;
+    listEl.querySelectorAll('.dd-item').forEach((el,i)=>{el.onmousedown=e=>{e.preventDefault();onPick(el.dataset.v);};el.onmouseenter=()=>{hi=i;hl();};});
+    hl();
+  };
+  const open=()=>{dd.classList.add('open');panel.hidden=false;hi=Math.max(0,options.findIndex(o=>String(o.v)===String(curVal)));if(search)search.value='';draw('');if(search)search.focus();};
+  const close=()=>{dd.classList.remove('open');panel.hidden=true;};
+  btn.onclick=()=>{dd.classList.contains('open')?close():open();};
+  const nav=(e)=>{
+    if(e.key==='ArrowDown'){e.preventDefault();if(panel.hidden){open();return;}hi=Math.min(view.length-1,hi+1);hl();}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);hl();}
+    else if(e.key==='Enter'){e.preventDefault();if(view[hi])onPick(view[hi].v);}
+    else if(e.key==='Escape'){close();btn.focus();}
+  };
+  btn.onkeydown=nav;
+  if(search){search.oninput=()=>{hi=0;draw(search.value);};search.onkeydown=nav;search.onblur=()=>setTimeout(close,130);}
+  else btn.onblur=()=>setTimeout(close,130);
+}
+function buildFilters(){
+  const el=document.getElementById('filters');
+  if(!scoped[PAGE]){ el.innerHTML=''; return; }
+  const yrs=YEARS.map(y=>({v:String(y),t:String(y)}));
+  const states=[{v:'all',t:'All states'},...STATES.map(s=>({v:s,t:s}))];
+  const cats=[{v:'all',t:'All'},{v:'assault',t:'Assault'},{v:'property',t:'Property'}];
+  const types=[{v:'all',t:'All types'},...SUB.filter(s=>F.cat==='all'||s.category===F.cat).map(s=>({v:s.key,t:s.label}))];
+  el.innerHTML=
+    ddHTML('fy0','From',yrs,F.y0,false)+ddHTML('fy1','To',yrs,F.y1,false)+
+    ddHTML('fst','State',states,F.state,true)+ddHTML('fcat','Category',cats,F.cat,false)+
+    ddHTML('fty','Crime type',types,F.type,true)+
+    `<button class="btn" id="freset">Reset</button>`;
+  const set=(k,v)=>{F[k]=v; if(k==='cat'&&F.type!=='all'&&CAT[F.type]!==v&&v!=='all')F.type='all'; buildFilters(); render();};
+  wireDD('fy0',yrs,F.y0,false,v=>{F.y0=+v; if(F.y0>F.y1)F.y1=F.y0; buildFilters(); render();});
+  wireDD('fy1',yrs,F.y1,false,v=>{F.y1=+v; if(F.y1<F.y0)F.y0=F.y1; buildFilters(); render();});
+  wireDD('fst',states,F.state,true,v=>set('state',v));
+  wireDD('fcat',cats,F.cat,false,v=>set('cat',v));
+  wireDD('fty',types,F.type,true,v=>set('type',v));
+  document.getElementById('freset').onclick=()=>{Object.assign(F,{y0:2016,y1:2023,state:'all',cat:'all',type:'all'});buildFilters();render();};
+}
+function chips(){
+  const el=document.getElementById('chips'); if(!scoped[PAGE]){el.innerHTML='';return;}
+  const c=[];
+  c.push(`${F.y0}–${F.y1}`);
+  if(F.state!=='all')c.push(F.state);
+  if(F.type!=='all')c.push(LAB[F.type]); else if(F.cat!=='all')c.push(F.cat[0].toUpperCase()+F.cat.slice(1));
+  el.innerHTML=c.map(x=>`<span class="chip">${x}</span>`).join('');
+}
+
+/* ============================ render dispatch ============================ */
+function disposeCharts(){charts.forEach(c=>{try{c.dispose()}catch(e){}});charts.length=0;}
+function mkChart(el,opt,h){el.style.height=(h||300)+'px';const c=echarts.init(el);c.setOption(opt);charts.push(c);return c;}
+const baseGrid={left:8,right:16,top:28,bottom:8,containLabel:true};
+const axisStyle={axisLine:{lineStyle:{color:'rgba(30,33,58,.15)'}},axisLabel:{color:'#55597a',fontSize:11},
+  splitLine:{lineStyle:{color:'rgba(30,33,58,.06)'}}};
+function tt(extra){return Object.assign({backgroundColor:'rgba(30,33,58,.94)',borderWidth:0,textStyle:{color:'#fff',fontSize:12},
+  padding:[8,11],extraCssText:'border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)'},extra||{});}
+
+function render(){
+  disposeCharts();
+  const p=PAGES.find(x=>x.id===PAGE);
+  document.getElementById('pgTitle').textContent=p.t;
+  document.getElementById('pgDesc').textContent=p.d;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===PAGE));
+  buildFilters(); chips();
+  ({overview:Overview,concentration:Concentration,archetypes:Archetypes,mco:MCO,
+    divergence:Divergence,explorer:Explorer}[PAGE])();
+  countUpAll();
+}
+/* micro-animation: count KPI numbers up on render, preserving prefix/suffix/decimals */
+function countUpAll(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  document.querySelectorAll('.kpi .v').forEach(el=>{
+    const raw=el.textContent.trim();
+    const m=raw.match(/^([^\d\-]*)(-?[\d,]*\.?\d+)(.*)$/);
+    if(!m) return;
+    const pre=m[1], suf=m[3], target=parseFloat(m[2].replace(/,/g,''));
+    if(!isFinite(target)||/\d/.test(suf)) return;  // skip e.g. "2022→2023"
+    const dec=(m[2].split('.')[1]||'').length, hasComma=m[2].includes(',');
+    const dur=620, t0=performance.now();
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3), val=target*e;
+      let s=dec?val.toFixed(dec):Math.round(val).toString();
+      if(hasComma) s=(+s).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+      el.textContent=pre+s+suf;
+      if(k<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+const V=()=>document.getElementById('view');
+function scopeNote(txt){return `<div class="scope-note">⚠ ${txt}</div>`;}
+
+/* ============================ OVERVIEW ============================ */
+function Overview(){
+  const facts=filteredFacts(), tot=districtTotals(facts);
+  const grand=tot.reduce((a,b)=>a+b.crimes,0);
+  const byYear=YEARS.filter(y=>y>=F.y0&&y<=F.y1).map(y=>({y,v:facts.filter(r=>r[2]+2016===y).reduce((a,b)=>a+b[3],0)}));
+  const top=tot[0]||{district:'—',crimes:0,state:''};
+  const top10=tot.slice(0,10).reduce((a,b)=>a+b.crimes,0);
+  const g=gini(tot.map(t=>t.crimes));
+  const firstY=byYear[0]?.v||0, lastY=byYear[byYear.length-1]?.v||0;
+  const trend=firstY?((lastY-firstY)/firstY*100):0;
+  // state totals for map
+  const stMap=new Map(); for(const t of tot){stMap.set(t.state,(stMap.get(t.state)||0)+t.crimes);}
+  V().innerHTML=`
+   <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+     ${kpiCard(fmt(grand),'Crimes','current filters')}
+     ${kpiCard(tot.length,'Districts', F.state==='all'?'nationwide':F.state)}
+     ${kpiCard(g.toFixed(3),'Gini','concentration')}
+     ${kpiCard(pct(trend),'Change', `${F.y0}→${F.y1}`, trend>0?'up':'down')}
+   </div>
+   <div class="card" style="margin-top:16px"><h3>Recorded crime by state</h3>
+     <p class="sub">Click a state to drill down. Labuan & Putrajaya excluded.</p>
+     <div id="cMap" class="chart"></div></div>
+   <div id="stateDetailWrap" style="margin-top:16px"></div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+     <div class="card"><h3>Annual trend</h3><p class="sub">Yearly total, current filters.</p>
+       <div id="cTrend" class="chart"></div></div>
+     <div class="card"><h3>Composition</h3><p class="sub">Share by crime type.</p>
+       <div id="cComp" class="chart"></div><div class="legend" id="compLeg"></div></div>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr;margin-top:16px">
+     <div class="card"><h3>Top 10 districts</h3><p class="sub">Share of the total.</p>
+       <div id="cTop" class="chart"></div></div>
+   </div>
+   <div class="card" style="margin-top:16px"><h3>Key findings</h3>
+     <p class="sub">Tap to expand. Full 2016–23, ignores filters.</p>
+     <div class="grid" style="grid-template-columns:repeat(2,1fr)" id="finds"></div></div>`;
+  // map — clickable states, sqrt-scaled shading for contrast (tooltip shows real counts)
+  echarts.registerMap('MY',GEO);
+  const maxReal=Math.max(...STATES.map(s=>stMap.get(s)||0),1);
+  const stData=STATES.map(s=>{const r=stMap.get(s); return {name:s,value:r==null?null:+Math.sqrt(r).toFixed(2),real:r};});
+  const mapChart=mkChart(cMap,{
+    tooltip:tt({formatter:p=>p.data&&p.data.real!=null?`<b>${p.name}</b><br>${fmt(p.data.real)} crimes<br><span style="opacity:.7">click for breakdown</span>`:`<b>${p.name}</b><br>no district data`}),
+    visualMap:{left:4,top:8,min:0,max:+Math.sqrt(maxReal).toFixed(2),calculable:true,
+      inRange:{color:['#eef2ff','#c4b5fd','#8b5cf6','#6d28d9','#4c1d95']},text:['More','Fewer'],textStyle:{fontSize:10,color:'#55597a'},itemWidth:11,itemHeight:90},
+    series:[{type:'map',map:'MY',roam:false,selectedMode:'single',nameProperty:'state',data:stData,
+      aspectScale:1,
+      itemStyle:{borderColor:'#fff',borderWidth:1,areaColor:'#eef1fb',shadowColor:'rgba(76,29,149,.18)',shadowBlur:8,shadowOffsetY:3},
+      emphasis:{itemStyle:{areaColor:'#f59e0b'},label:{show:true,color:'#1e213a',fontSize:11,fontWeight:'bold'}},
+      select:{itemStyle:{areaColor:'#f59e0b',borderColor:'#fff',borderWidth:1.4},label:{show:true,color:'#1e213a',fontSize:11,fontWeight:'bold'}},
+      label:{show:false}}]},340);
+  mapChart.on('selectchanged',params=>{
+    const sel=(params.selected||[]).find(s=>s.seriesIndex===0);
+    const idx=sel&&sel.dataIndex&&sel.dataIndex.length?sel.dataIndex[0]:-1;
+    const d=idx>=0?stData[idx]:null;
+    if(d&&d.real!=null) renderStateDetail(d.name,facts,tot,grand,stMap);
+    else document.getElementById('stateDetailWrap').innerHTML='';
+  });
+  window._mapChart=mapChart;
+  window._selectMapState=(name)=>{const i=stData.findIndex(d=>d.name===name);if(i>=0)mapChart.dispatchAction({type:'select',seriesIndex:0,dataIndex:i});};
+  // trend
+  mkChart(cTrend,{tooltip:tt({trigger:'axis',formatter:p=>`${p[0].axisValue}<br><b>${fmt(p[0].value)}</b> crimes`}),grid:baseGrid,
+    xAxis:{type:'category',data:byYear.map(d=>d.y),...axisStyle},yAxis:{type:'value',...axisStyle},
+    series:[{type:'line',smooth:.4,data:byYear.map(d=>d.v),symbolSize:7,
+      lineStyle:{width:3,color:'#4f6ef7'},itemStyle:{color:'#4f6ef7'},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(79,110,247,.28)'},{offset:1,color:'rgba(139,92,246,0)'}])}}]},300);
+  // top10
+  const t10=tot.slice(0,10).reverse();
+  mkChart(cTop,{tooltip:tt({formatter:p=>`<b>${p.name}</b><br>${fmt(p.value)} (${(p.value/grand*100).toFixed(1)}%)`}),
+    grid:{...baseGrid,left:8},xAxis:{type:'value',...axisStyle},
+    yAxis:{type:'category',data:t10.map(d=>d.district),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:10.5}},
+    series:[{type:'bar',data:t10.map(d=>d.crimes),itemStyle:{borderRadius:[0,6,6,0],
+      color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#4f6ef7'},{offset:1,color:'#8b5cf6'}])},barWidth:'62%'}]},320);
+  // composition
+  const comp=SUBKEYS.map(k=>({k,v:facts.filter(r=>SUBKEYS[r[1]]===k).reduce((a,b)=>a+b[3],0)}))
+    .filter(d=>d.v>0).sort((a,b)=>b.v-a.v);
+  mkChart(cComp,{tooltip:tt({formatter:p=>`<b>${LAB[p.name]}</b><br>${fmt(p.value)} (${p.percent}%)`}),
+    series:[{type:'pie',radius:['52%','78%'],center:['50%','48%'],data:comp.map(d=>({name:d.k,value:d.v,itemStyle:{color:PAL[d.k]}})),
+      label:{show:false},itemStyle:{borderColor:'#fff',borderWidth:2}}]},300);
+  document.getElementById('compLeg').innerHTML=comp.slice(0,6).map(d=>`<span><i style="background:${PAL[d.k]}"></i>${LAB[d.k]}</span>`).join('');
+  renderFindings(document.getElementById('finds'));
+}
+function kpiCard(v,l,d,dir){return `<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="d ${dir||''}">${d}</div></div>`;}
+function renderStateDetail(name,facts,tot,grand,stMap){
+  const real=stMap.get(name)||0;
+  const dists=tot.filter(t=>t.state===name).sort((a,b)=>b.crimes-a.crimes);
+  const sgini=gini(dists.map(d=>d.crimes));
+  const ann=YEARS.filter(y=>y>=F.y0&&y<=F.y1).map(y=>({y,v:facts.filter(r=>DIST[r[0]].state===name&&r[2]+2016===y).reduce((a,b)=>a+b[3],0)}));
+  const wrap=document.getElementById('stateDetailWrap');
+  wrap.innerHTML=`<div class="card">
+     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+       <h3 style="font-size:16px">${name}</h3><button class="btn" id="clrState">Show all states</button></div>
+     <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:10px">
+       ${kpiCard(fmt(real),'Crimes',`${(real/grand*100).toFixed(1)}% of national`)}
+       ${kpiCard(dists.length,'Districts','in state')}
+       ${kpiCard(sgini.toFixed(3),'Within-state Gini','concentration')}
+       ${kpiCard(dists[0]?dists[0].district:'—','Top district',dists[0]?fmt(dists[0].crimes)+' crimes':'')}
+     </div>
+     <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:14px">
+       <div style="min-width:0"><div class="sub" style="font-weight:800;color:var(--ink);margin-bottom:6px">Top districts</div><div id="sdTop" class="chart"></div></div>
+       <div style="min-width:0"><div class="sub" style="font-weight:800;color:var(--ink);margin-bottom:6px">Annual trend</div><div id="sdTrend" class="chart"></div></div>
+     </div></div>`;
+  document.getElementById('clrState').onclick=()=>{
+    if(window._mapChart)window._mapChart.dispatchAction({type:'unselect',seriesIndex:0});
+    wrap.innerHTML='';};
+  const tb=dists.slice(0,8).reverse();
+  mkChart(sdTop,{tooltip:tt({formatter:p=>`<b>${p.name}</b><br>${fmt(p.value)}`}),grid:{...baseGrid,left:8,top:8},
+    xAxis:{type:'value',...axisStyle},yAxis:{type:'category',data:tb.map(d=>d.district),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:10}},
+    series:[{type:'bar',data:tb.map(d=>d.crimes),itemStyle:{borderRadius:[0,6,6,0],
+      color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#4f6ef7'},{offset:1,color:'#8b5cf6'}])},barWidth:'60%'}]},260);
+  mkChart(sdTrend,{tooltip:tt({trigger:'axis',formatter:p=>`${p[0].axisValue}<br><b>${fmt(p[0].value)}</b> crimes`}),grid:{...baseGrid,top:8},
+    xAxis:{type:'category',data:ann.map(d=>d.y),...axisStyle},yAxis:{type:'value',...axisStyle},
+    series:[{type:'line',smooth:.4,data:ann.map(d=>d.v),symbolSize:6,lineStyle:{width:3,color:'#8b5cf6'},itemStyle:{color:'#8b5cf6'},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(139,92,246,.25)'},{offset:1,color:'rgba(139,92,246,0)'}])}}]},260);
+}
+function renderFindings(el){
+  el.innerHTML=DATA.findings.map((f,i)=>`
+   <div class="finding" data-i="${i}">
+     <div class="ft"><span>${f.title}</span><span class="fm">${f.metric}</span></div>
+     <div class="fd">${f.description}</div>
+     <div class="meta">
+       <div><b>Period:</b> ${f.period} &nbsp;·&nbsp; <b>Scope:</b> ${f.scope}</div>
+       <div><b>Method:</b> ${f.method}</div>
+       <div><b>Caveat:</b> ${f.caveat}</div></div></div>`).join('');
+  el.querySelectorAll('.finding').forEach(c=>c.onclick=()=>c.classList.toggle('open'));
+}
+
+/* ============================ CONCENTRATION ============================ */
+function Concentration(){
+  const facts=filteredFacts(), tot=districtTotals(facts);
+  const grand=tot.reduce((a,b)=>a+b.crimes,0);
+  const g=gini(tot.map(t=>t.crimes));
+  let run=0; const pareto=tot.map((t,i)=>{run+=t.crimes;return{...t,rank:i+1,share:t.crimes/grand*100,cum:run/grand*100};});
+  const topk=k=>pareto.slice(0,k).reduce((a,b)=>a+b.share,0);
+  const n80=(pareto.findIndex(p=>p.cum>=80))+1;
+  // lorenz
+  const vals=[...tot.map(t=>t.crimes)].sort((a,b)=>a-b);let c2=0,s2=vals.reduce((a,b)=>a+b,0);
+  const lor=[[0,0]];let rr=0;vals.forEach((x,i)=>{rr+=x;lor.push([(i+1)/vals.length*100,rr/s2*100]);});
+  V().innerHTML=`
+   <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+     ${kpiCard(g.toFixed(3),'Gini','0 even · 1 concentrated')}
+     ${kpiCard(topk(10).toFixed(1)+'%','Top 10',`of ${fmt(grand)} crimes`)}
+     ${kpiCard(n80||'—','Districts = 80%',`of ${tot.length} total`)}
+     ${kpiCard(topk(20).toFixed(1)+'%','Top 20','cumulative')}
+   </div>
+   <div class="card" style="margin-top:16px">
+     <h3>Is it 80/20?</h3>
+     <p class="sub">Top 20% hold <b>${topk(Math.round(tot.length*0.2)).toFixed(1)}%</b> of crime${n80?`; 80% covered by top <b>${n80}</b> of ${tot.length}`:''}. ${g>0.6?'High':g>0.45?'Moderate':'Low'} concentration.</p>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+     <div class="card"><h3>Pareto chart</h3><p class="sub">Bars: share. Line: cumulative.</p><div id="cPar" class="chart"></div></div>
+     <div class="card"><h3>Lorenz curve</h3><p class="sub">Gap from diagonal = inequality.</p><div id="cLor" class="chart"></div></div>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr;margin-top:16px">
+     <div class="card"><h3>State comparison</h3><p class="sub">Gini by state. Bubble size = crime volume.</p><div id="cStateCmp" class="chart"></div></div>
+   </div>
+   <div class="card" style="margin-top:16px"><h3>District table</h3>
+     <p class="sub">Sortable. Updates with filters.</p>
+     <div class="tbl-wrap"><table class="tbl" id="parTbl"></table></div></div>`;
+  const N=Math.min(25,pareto.length);const pv=pareto.slice(0,N);
+  mkChart(cPar,{tooltip:tt({trigger:'axis',formatter:p=>`<b>${p[0].axisValue}</b><br>Share ${p[0].value.toFixed(2)}%<br>Cumulative ${p[1].value.toFixed(1)}%`}),
+    grid:{...baseGrid,bottom:50},xAxis:{type:'category',data:pv.map(d=>d.district.length>14?d.district.slice(0,13)+'…':d.district),...axisStyle,
+      axisLabel:{...axisStyle.axisLabel,rotate:45,fontSize:8.5,interval:0}},
+    yAxis:[{type:'value',...axisStyle,name:'share %',nameTextStyle:{fontSize:10,color:'#55597a'}},
+      {type:'value',max:100,...axisStyle,splitLine:{show:false},name:'cum %',nameTextStyle:{fontSize:10,color:'#55597a'}}],
+    series:[{type:'bar',data:pv.map(d=>+d.share.toFixed(2)),itemStyle:{color:'#8b5cf6',borderRadius:[4,4,0,0]}},
+      {type:'line',yAxisIndex:1,smooth:.3,data:pv.map(d=>+d.cum.toFixed(1)),lineStyle:{color:'#f59e0b',width:2.5},itemStyle:{color:'#f59e0b'},symbolSize:4,
+       markLine:{silent:true,symbol:'none',lineStyle:{color:'#f43f5e',type:'dashed'},data:[{yAxis:80,label:{formatter:'80%',fontSize:10,color:'#f43f5e'}}]}}]},360);
+  mkChart(cLor,{tooltip:tt({trigger:'axis',formatter:p=>`${p[0].value[0].toFixed(0)}% of districts<br>${p[0].value[1].toFixed(1)}% of crime`}),grid:baseGrid,
+    xAxis:{type:'value',max:100,...axisStyle,name:'% districts',nameTextStyle:{fontSize:10}},yAxis:{type:'value',max:100,...axisStyle,name:'% crime',nameTextStyle:{fontSize:10}},
+    series:[{type:'line',data:[[0,0],[100,100]],lineStyle:{type:'dashed',color:'#94a3b8',width:1.5},symbol:'none'},
+      {type:'line',data:lor,smooth:.2,showSymbol:false,lineStyle:{color:'#4f6ef7',width:3},
+       areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(79,110,247,.25)'},{offset:1,color:'rgba(79,110,247,0)'}])}}]},360);
+  // state comparison bubble
+  const sc=DATA.concentration.state_comparison;
+  mkChart(cStateCmp,{tooltip:tt({formatter:p=>`<b>${p.data[3]}</b><br>Gini ${p.data[1]}<br>${fmt(p.data[2])} crimes · ${p.data[4]} districts`}),
+    grid:{...baseGrid,bottom:48},xAxis:{type:'category',data:sc.map(s=>s.state.length>12?s.state.slice(0,11)+'…':s.state),...axisStyle,axisLabel:{...axisStyle.axisLabel,rotate:45,fontSize:8.5,interval:0}},
+    yAxis:{type:'value',...axisStyle,name:'within-state Gini',nameTextStyle:{fontSize:10}},
+    series:[{type:'scatter',data:sc.map(s=>[s.state,s.gini,s.crimes,s.state,s.districts]),
+      symbolSize:d=>Math.max(10,Math.sqrt(d[2])/9),itemStyle:{color:'#8b5cf6',opacity:.7}}]},320);
+  sortableTable('parTbl',
+    [['rank','#'],['district','District'],['state','State'],['crimes','Crimes'],['share','Share %'],['cum','Cum %']],
+    pareto.map(p=>({rank:p.rank,district:p.district,state:p.state,crimes:p.crimes,share:+p.share.toFixed(2),cum:+p.cum.toFixed(1)})),
+    {crimes:fmt,share:v=>v+'%',cum:v=>v+'%'});
+}
+
+/* ============================ ARCHETYPES ============================ */
+function Archetypes(){
+  const c=DATA.clusters;
+  V().innerHTML=scopeNote('Full 2016–23 crime mix. Filters disabled.')+`
+   <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+     ${kpiCard(c.k_selected,'Archetypes (k)','best silhouette')}
+     ${kpiCard(c.silhouette_by_k[c.k_selected].toFixed(3),'Silhouette','cluster quality')}
+     ${kpiCard(c.stability_ari.toFixed(2),'Stability (ARI)','seed consistency')}
+     ${kpiCard((c.pca_evr[0]*100).toFixed(0)+'%','PC1 variance',`PC2 ${(c.pca_evr[1]*100).toFixed(0)}%`)}
+   </div>
+   <div class="card" style="margin-top:16px"><h3>How many archetypes?</h3>
+     <p class="sub">${c.selection_rule} Districts form a <b>gradient</b>, not discrete groups.</p>
+     <div id="cSil" class="chart"></div></div>
+   <div class="grid" style="grid-template-columns:1.3fr 1fr;margin-top:16px">
+     <div class="card"><h3>PCA projection</h3><p class="sub">Each dot = one district, coloured by archetype.</p><div id="cPca" class="chart"></div></div>
+     <div class="card"><h3>Composition heatmap</h3><p class="sub">Mean crime-type share by archetype.</p><div id="cHeat" class="chart"></div></div>
+   </div>
+   <div class="card" style="margin-top:16px"><h3>Archetype profiles</h3><div class="grid" id="profs" style="grid-template-columns:repeat(${c.k_selected},1fr)"></div></div>
+   <div class="card" style="margin-top:16px"><h3>District membership</h3><p class="sub">Grouped by crime mix, not risk level.</p>
+     <div class="search-row"><input class="search" id="memSearch" placeholder="Search district or state…"/><span class="count" id="memCount"></span></div>
+     <div class="tbl-wrap"><table class="tbl" id="memTbl"></table></div></div>`;
+  mkChart(cSil,{tooltip:tt({trigger:'axis'}),grid:{...baseGrid,top:16},xAxis:{type:'category',data:Object.keys(c.silhouette_by_k),...axisStyle,name:'k'},
+    yAxis:{type:'value',...axisStyle},series:[{type:'line',data:Object.values(c.silhouette_by_k),smooth:.3,
+      lineStyle:{color:'#14b8a6',width:3},itemStyle:{color:'#14b8a6'},symbolSize:7,
+      markPoint:{symbol:'pin',symbolSize:36,data:[{coord:[String(c.k_selected),c.silhouette_by_k[c.k_selected]],itemStyle:{color:'#f59e0b'}}]}}]},200);
+  const prof=c.profiles;
+  mkChart(cPca,{tooltip:tt({formatter:p=>`<b>${p.data[2]}</b> · ${p.data[3]}<br>Archetype: ${prof[p.data[4]].label}`}),
+    grid:{...baseGrid,bottom:40},xAxis:{type:'value',...axisStyle,name:'PC1',nameTextStyle:{fontSize:10}},yAxis:{type:'value',...axisStyle,name:'PC2',nameTextStyle:{fontSize:10}},
+    series:prof.map((pr,ci)=>({name:pr.label,type:'scatter',symbolSize:9,itemStyle:{color:CLUSTER_COLORS[ci],opacity:.72},
+      data:c.districts.filter(d=>d.cluster===ci).map(d=>[d.pc1,d.pc2,d.district,d.state,d.cluster])})),
+    legend:{bottom:0,itemWidth:12,itemHeight:12,itemGap:18,textStyle:{fontSize:11,color:'#55597a',padding:[0,0,0,3]},data:prof.map(p=>p.label)}},360);
+  // heatmap
+  const hk=SUBKEYS;
+  const hd=[];prof.forEach((pr,ci)=>hk.forEach((k,ki)=>hd.push([ki,ci,+(pr.mean_composition[k]*100).toFixed(1)])));
+  mkChart(cHeat,{tooltip:tt({formatter:p=>`${prof[p.data[1]].label}<br>${LAB[hk[p.data[0]]]}: ${p.data[2]}%`}),
+    grid:{left:8,right:12,top:10,bottom:80,containLabel:true},
+    xAxis:{type:'category',data:hk.map(k=>{const l=LAB[k];return l.length>12?l.slice(0,11)+'…':l;}),...axisStyle,axisLabel:{...axisStyle.axisLabel,rotate:45,fontSize:8.5,interval:0}},
+    yAxis:{type:'category',data:prof.map(p=>p.label),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:10}},
+    visualMap:{min:0,max:35,calculable:true,orient:'horizontal',left:'center',bottom:0,itemWidth:11,
+      inRange:{color:['#f5f3ff','#c4b5fd','#8b5cf6','#6d28d9']},textStyle:{fontSize:9,color:'#55597a'}},
+    series:[{type:'heatmap',data:hd,label:{show:true,fontSize:8.5,color:'#1e213a',formatter:p=>p.data[2]>3?p.data[2]:''},
+      itemStyle:{borderColor:'#fff',borderWidth:1}}]},360);
+  document.getElementById('profs').innerHTML=prof.map((p,ci)=>`
+    <div style="border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--glass-strong)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:4px;background:${CLUSTER_COLORS[ci]}"></span>
+      <b style="font-size:13px">${p.label}</b></div>
+      <div style="font-size:11.5px;color:var(--ink-soft);margin:7px 0">${p.size} districts · avg ${fmt(p.avg_total)} recorded crimes</div>
+      ${p.dominant_types.map(t=>`<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0"><span>${t.label}</span><b>${t.share}%</b></div>`).join('')}
+    </div>`).join('');
+  const memRows=c.districts.map(d=>({district:d.district,state:d.state,archetype:prof[d.cluster].label,total:d.total}));
+  const draw=q=>{
+    const fr=memRows.filter(r=>!q||(r.district+r.state).toLowerCase().includes(q.toLowerCase()));
+    document.getElementById('memCount').textContent=`${fr.length} of ${memRows.length}`;
+    sortableTable('memTbl',[['district','District'],['state','State'],['archetype','Archetype'],['total','Recorded crimes']],fr,{total:fmt});
+  };
+  draw('');document.getElementById('memSearch').oninput=e=>draw(e.target.value);
+}
+
+/* ============================ MCO ============================ */
+function MCO(){
+  const m=DATA.mco;
+  const periods=[['Pre-MCO','pre','2016–2019'],['MCO','mco','2020–2021'],['Post-MCO','post','2022–2023']];
+  V().innerHTML=scopeNote('Mean annual by period. Correlation, not causation.')+`
+   <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+     ${periods.map(p=>kpiCard(fmt(Math.round(m.national_periods[p[1]])),p[0]+' (mean/yr)',p[2])).join('')}
+   </div>
+   <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+     ${kpiCard(pct(m.national_change.pre_to_mco),'Pre → MCO','national',m.national_change.pre_to_mco>0?'up':'down')}
+     ${kpiCard(pct(m.national_change.mco_to_post),'MCO → Post','rebound',m.national_change.mco_to_post>0?'up':'down')}
+     ${kpiCard(pct(m.national_change.pre_to_post),'Pre → Post','net change',m.national_change.pre_to_post>0?'up':'down')}
+   </div>
+   <div class="card" style="margin-top:16px"><h3>National timeline</h3>
+     <p class="sub">Per year. Band = 2020–21 MCO.</p><div id="cMco" class="chart"></div></div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+     <div class="card"><h3>Type change, Pre→MCO</h3><p class="sub">Mean-annual % change.</p><div id="cTy" class="chart"></div></div>
+     <div class="card"><h3>Composition shift</h3><p class="sub">Share by type, each period.</p><div id="cCompShift" class="chart"></div></div>
+   </div>
+   <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+     <div class="card"><h3>Biggest declines</h3><p class="sub">vs national ${pct(m.national_change.pre_to_mco)}. Base ≥30/yr.</p><div id="cDecl" class="chart"></div></div>
+     <div class="card"><h3>Biggest increases</h3><p class="sub">Against the national fall.</p><div id="cIncr" class="chart"></div></div>
+   </div>`;
+  const yrs=Object.keys(m.national_by_year);
+  mkChart(cMco,{tooltip:tt({trigger:'axis',formatter:p=>`${p[0].axisValue}<br><b>${fmt(p[0].value)}</b> crimes`}),grid:baseGrid,
+    xAxis:{type:'category',data:yrs,...axisStyle},yAxis:{type:'value',...axisStyle},
+    series:[{type:'line',smooth:.35,data:Object.values(m.national_by_year),symbolSize:7,lineStyle:{width:3,color:'#4f6ef7'},itemStyle:{color:'#4f6ef7'},
+      areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(79,110,247,.25)'},{offset:1,color:'rgba(79,110,247,0)'}])},
+      markArea:{silent:true,itemStyle:{color:'rgba(244,63,94,.1)'},data:[[{xAxis:'2020',label:{show:true,formatter:'MCO',color:'#be123c',fontSize:11,position:'insideTop'}},{xAxis:'2021'}]]}}]},300);
+  const ty=[...m.type_changes].sort((a,b)=>a.pre_to_mco-b.pre_to_mco);
+  mkChart(cTy,{tooltip:tt({formatter:p=>`${p.name}<br>${pct(p.value)}`}),grid:{...baseGrid,left:8},
+    xAxis:{type:'value',...axisStyle,axisLabel:{...axisStyle.axisLabel,formatter:'{value}%'}},
+    yAxis:{type:'category',data:ty.map(t=>t.label),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:10}},
+    series:[{type:'bar',data:ty.map(t=>({value:+t.pre_to_mco.toFixed(1),itemStyle:{color:t.pre_to_mco>0?'#f43f5e':'#14b8a6',borderRadius:[0,5,5,0]}})),barWidth:'62%'}]},360);
+  // composition shift stacked
+  const topTypes=SUBKEYS;
+  mkChart(cCompShift,{tooltip:tt({trigger:'axis',formatter:ps=>ps[0].axisValue+'<br>'+ps.filter(p=>p.value>0).sort((a,b)=>b.value-a.value).slice(0,6).map(p=>`${LAB[p.seriesName]}: ${p.value}%`).join('<br>')}),
+    grid:{...baseGrid,bottom:8},xAxis:{type:'category',data:['pre','mco','post'],...axisStyle,axisLabel:{...axisStyle.axisLabel,formatter:v=>({pre:'Pre',mco:'MCO',post:'Post'}[v])}},
+    yAxis:{type:'value',max:100,...axisStyle},
+    series:topTypes.map(k=>({name:k,type:'bar',stack:'c',data:['pre','mco','post'].map(p=>m.composition[p][k]),itemStyle:{color:PAL[k]},barWidth:'45%'}))},300);
+  const decl=m.biggest_decline.slice(0,10).reverse(),incr=m.biggest_increase.slice(0,10).reverse();
+  const hbar=(el,rows,pos)=>mkChart(el,{tooltip:tt({formatter:p=>`<b>${p.name}</b><br>${pct(p.value)} (vs nat ${pct(rows[0].national_pre_to_mco)})`}),
+    grid:{...baseGrid,left:8},xAxis:{type:'value',...axisStyle,axisLabel:{...axisStyle.axisLabel,formatter:'{value}%'}},
+    yAxis:{type:'category',data:rows.map(r=>r.district),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:10}},
+    series:[{type:'bar',data:rows.map(r=>({value:+r.pre_to_mco.toFixed(1),itemStyle:{color:pos?'#f43f5e':'#14b8a6',borderRadius:[0,5,5,0]}})),barWidth:'62%'}]},340);
+  hbar(cDecl,decl,false);hbar(cIncr,incr,true);
+}
+
+/* ============================ DIVERGENCE ============================ */
+function Divergence(){
+  const d=DATA.divergence;
+  const against=d.rows.filter(r=>r.classification==='Increasing against national trend').length;
+  const anom=d.anomalies.length;
+  V().innerHTML=scopeNote(`District vs national, ${d.last_transition.replace('->','→')}. 8 data points; filters disabled.`)+`
+   <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+     ${kpiCard(d.last_transition.replace('->','→'),'Transition','year-over-year')}
+     ${kpiCard(against,'Counter-trend','rising while nation falls')}
+     ${kpiCard(anom+'+','Anomalies','robust Z ≥ 3.5')}
+     ${kpiCard(d.top_divergence.length,'Flagged','top divergences')}
+   </div>
+   <div class="card" style="margin-top:16px"><h3>Largest divergences</h3>
+     <p class="sub">District − national (pts), latest year.</p><div id="cDiv" class="chart"></div></div>
+   <div class="grid" style="grid-template-columns:1fr;margin-top:16px">
+     <div class="card"><h3>Divergence & anomaly table</h3>
+       <p class=”sub”>Z uses median/MAD. Baseline 0 = change undefined.</p>
+       <div class="search-row"><input class="search" id="divSearch" placeholder="Search district, state or crime type…"/><span class="count" id="divCount"></span></div>
+       <div class="tbl-wrap"><table class="tbl" id="divTbl"></table></div></div>
+   </div>`;
+  const td=d.top_divergence.slice(0,18).reverse();
+  const shortLbl=(r)=>{const d=r.district.length>12?r.district.slice(0,11)+'…':r.district;const t=r.label.length>14?r.label.slice(0,13)+'…':r.label;return `${d} · ${t}`;};
+  mkChart(cDiv,{tooltip:tt({formatter:p=>{const r=td[p.dataIndex];return `<b>${r.district}</b> · ${r.label}<br>District ${pct(r.district_pct)} vs national ${pct(r.national_pct)}<br>Divergence <b>${r.divergence>0?'+':''}${r.divergence} pts</b>`;}}),
+    grid:{left:12,right:16,top:10,bottom:16,containLabel:true},xAxis:{type:'value',...axisStyle,name:'pts',axisLabel:{...axisStyle.axisLabel}},
+    yAxis:{type:'category',data:td.map(r=>shortLbl(r)),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:9,width:160,overflow:'truncate'}},
+    series:[{type:'bar',data:td.map(r=>({value:r.divergence,itemStyle:{color:r.divergence>0?'#f43f5e':'#14b8a6',borderRadius:r.divergence>0?[0,5,5,0]:[5,0,0,5]}})),barWidth:'60%'}]},420);
+  const rows=d.rows.filter(r=>r.divergence!=null||r.classification==='Insufficient baseline')
+    .sort((a,b)=>(Math.abs(b.divergence||0))-(Math.abs(a.divergence||0)));
+  const badge=c=>({'Increasing against national trend':'b-against','Declining against national trend':'b-decl',
+    'Moving with national trend':'b-with','Insufficient baseline':'b-insuf'}[c]||'b-with');
+  const shortClass=c=>({'Increasing against national trend':'↑ Against','Declining against national trend':'↓ Declining','Moving with national trend':'→ With trend','Insufficient baseline':'⚠ No baseline'}[c]||c);
+  const draw=q=>{
+    const fr=rows.filter(r=>!q||(r.district+r.state+r.label).toLowerCase().includes(q.toLowerCase()));
+    document.getElementById('divCount').textContent=fr.length>150?`${fr.length} matches · showing 150`:`${fr.length} of ${rows.length}`;
+    sortableTable('divTbl',
+      [['district','District'],['state','State'],['label','Type'],['district_pct','Dist %'],['national_pct','Nat %'],
+       ['divergence','Div.'],['robust_z','Z'],['classification','Class']],
+      fr.map(r=>({district:r.district,state:r.state,label:r.label,district_pct:r.district_pct,national_pct:r.national_pct,
+        divergence:r.divergence,robust_z:r.robust_z,classification:r.classification})),
+      {district_pct:pct,national_pct:pct,divergence:v=>v==null?'—':(v>0?'+':'')+v+' pts',robust_z:v=>v==null?'—':v,
+       classification:(v,row)=>`<span class="badge ${badge(v)}">${shortClass(v)}</span>${row.robust_z!=null&&Math.abs(row.robust_z)>=3.5?' <span class="badge b-anom">⚡</span>':''}`},150);
+  };
+  draw('');document.getElementById('divSearch').oninput=e=>draw(e.target.value);
+}
+
+/* ============================ EXPLORER ============================ */
+function labelFor(key){const [s,d]=key.split('||');return `${d} — ${s}`;}
+function initDistrictCombo(onSelect){
+  const input=document.getElementById('distInput');
+  const list=document.getElementById('distList');
+  let hi=0, items=[];
+  input.value='';                              // the input holds ONLY the query — always visible as you type
+  input.placeholder=labelFor(window._selDist); // the current selection shows as the placeholder
+  const render=()=>{
+    const ql=input.value.trim().toLowerCase();
+    items=DIST.map(d=>({key:`${d.state}||${d.district}`,d:d.district,s:d.state}))
+              .filter(x=>!ql||(x.d+' '+x.s).toLowerCase().includes(ql));
+    if(hi>=items.length) hi=items.length-1; if(hi<0) hi=0;
+    list.innerHTML=items.length ? items.map((x,i)=>
+      `<div class="combo-item ${x.key===window._selDist?'sel':''} ${i===hi?'hi':''}" data-i="${i}"><span>${x.d}</span><span class="st">${x.s}</span></div>`).join('')
+      : `<div class="combo-empty">No district matches “${input.value.trim()}”.</div>`;
+    list.querySelectorAll('.combo-item').forEach(el=>{
+      el.onmousedown=e=>{e.preventDefault();choose(+el.dataset.i);};
+      el.onmouseenter=()=>{hi=+el.dataset.i;list.querySelectorAll('.combo-item').forEach((n,j)=>n.classList.toggle('hi',j===hi));};
+    });
+    const h=list.querySelector('.combo-item.hi'); if(h) h.scrollIntoView({block:'nearest'});
+  };
+  const choose=(i)=>{if(i<0||i>=items.length)return; window._selDist=items[i].key; input.value=''; input.placeholder=labelFor(window._selDist); list.hidden=true; onSelect();};
+  input.onfocus=()=>{hi=Math.max(0,items.findIndex(x=>x.key===window._selDist)); list.hidden=false; render();};
+  input.oninput=()=>{hi=0; list.hidden=false; render();};
+  input.onblur=()=>setTimeout(()=>{list.hidden=true;},130);
+  input.onkeydown=(e)=>{
+    if(list.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){list.hidden=false;render();return;}
+    if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(items.length-1,hi+1);render();}
+    else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(0,hi-1);render();}
+    else if(e.key==='Enter'){e.preventDefault();choose(hi);}
+    else if(e.key==='Escape'){list.hidden=true;input.blur();}
+  };
+}
+function Explorer(){
+  if(!window._selDist) window._selDist=`${DIST[0].state}||${DIST[0].district}`;
+  V().innerHTML=`
+   <div class="card" style="position:relative;z-index:30;overflow:visible"><h3>Select a district</h3>
+     <p class="sub">Search ${DIST.length} districts.</p>
+     <div class="combo" id="distCombo">
+       <input class="search" id="distInput" placeholder="Search districts…" autocomplete="off" spellcheck="false"/>
+       <div class="combo-list" id="distList" hidden></div>
+     </div></div>
+   <div id="profWrap" style="margin-top:16px"></div>`;
+  const draw=()=>{
+    const [st,ds]=window._selDist.split('||');
+    const facts=DATA.facts.filter(r=>DIST[r[0]].state===st&&DIST[r[0]].district===ds);
+    const total=facts.reduce((a,b)=>a+b[3],0);
+    const byYear=YEARS.map(y=>facts.filter(r=>r[2]+2016===y).reduce((a,b)=>a+b[3],0));
+    const comp=SUBKEYS.map(k=>({k,v:facts.filter(r=>SUBKEYS[r[1]]===k).reduce((a,b)=>a+b[3],0)})).filter(d=>d.v>0).sort((a,b)=>b.v-a.v);
+    const cl=DATA.clusters.districts.find(d=>d.state===st&&d.district===ds);
+    const arche=cl?DATA.clusters.profiles[cl.cluster]:null;
+    const rank=DATA.concentration.ranking.find(r=>r.state===st&&r.district===ds);
+    const natByYear=YEARS.map(y=>DATA.meta.national_by_year[y]);
+    const dvRows=DATA.divergence.rows.filter(r=>r.state===st&&r.district===ds&&r.divergence!=null)
+      .sort((a,b)=>Math.abs(b.divergence)-Math.abs(a.divergence)).slice(0,6);
+    document.getElementById('profWrap').innerHTML=`
+      <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+        ${kpiCard(fmt(total),'Recorded crime','2016–2023')}
+        ${kpiCard('#'+(rank?rank.rank:'—'),'National rank',rank?rank.share+'% of total':'')}
+        ${kpiCard(arche?(arche.label.length>16?'<span style="font-size:18px">'+arche.label+'</span>':arche.label):'—','Archetype','crime mix group')}
+        ${kpiCard(st,'State',`${DATA.concentration.ranking.filter(r=>r.state===st).length} districts`)}
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+        <div class="card"><h3>Trend vs national</h3><p class="sub">Indexed, both start at 100 in 2016.</p><div id="eTrend" class="chart"></div></div>
+        <div class="card"><h3>Crime-type composition</h3><div id="eComp" class="chart"></div><div class="legend" id="eLeg"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Divergence (latest year)</h3>
+        <p class="sub">By crime type, latest year.</p>
+        <div class="tbl-wrap"><table class="tbl" id="eDiv"></table></div></div>`;
+    const idx=(arr)=>{const b=arr.find(v=>v>0)||1;return arr.map(v=>+(v/b*100).toFixed(1));};
+    mkChart(eTrend,{tooltip:tt({trigger:'axis'}),grid:{...baseGrid,bottom:36},legend:{bottom:0,itemWidth:16,itemHeight:3,itemGap:16,textStyle:{fontSize:11,color:'#55597a'}},
+      xAxis:{type:'category',data:YEARS.map(String),...axisStyle,axisLabel:{...axisStyle.axisLabel,fontSize:11}},yAxis:{type:'value',...axisStyle},
+      series:[{name:ds.length>18?ds.slice(0,17)+'…':ds,type:'line',smooth:.35,data:idx(byYear),lineStyle:{width:3,color:'#4f6ef7'},itemStyle:{color:'#4f6ef7'},symbolSize:6},
+        {name:'National',type:'line',smooth:.35,data:idx(natByYear),lineStyle:{width:2,color:'#94a3b8',type:'dashed'},itemStyle:{color:'#94a3b8'},symbolSize:4}]},300);
+    mkChart(eComp,{tooltip:tt({formatter:p=>`${LAB[p.name]}<br>${fmt(p.value)} (${p.percent}%)`}),
+      series:[{type:'pie',radius:['50%','78%'],data:comp.map(d=>({name:d.k,value:d.v,itemStyle:{color:PAL[d.k]}})),label:{show:false},itemStyle:{borderColor:'#fff',borderWidth:2}}]},280);
+    document.getElementById('eLeg').innerHTML=comp.slice(0,6).map(d=>`<span><i style="background:${PAL[d.k]}"></i>${LAB[d.k]} ${(d.v/total*100).toFixed(0)}%</span>`).join('');
+    sortableTable('eDiv',[['label','Crime type'],['district_pct','District %'],['national_pct','National %'],['divergence','Divergence'],['classification','Classification']],
+      dvRows.map(r=>({label:r.label,district_pct:r.district_pct,national_pct:r.national_pct,divergence:r.divergence,classification:r.classification})),
+      {district_pct:pct,national_pct:pct,divergence:v=>(v>0?'+':'')+v+' pts'});
+  };
+  initDistrictCombo(draw);draw();
+}
+
+/* ============================ sortable table ============================ */
+function sortableTable(id,cols,rows,fmts,limit){
+  const el=document.getElementById(id);let sortK=null,dir=1;
+  const render=()=>{
+    let r=[...rows];
+    if(sortK){r.sort((a,b)=>{const x=a[sortK],y=b[sortK];
+      if(typeof x==='number'||typeof y==='number')return((x??-1e15)-(y??-1e15))*dir;
+      return String(x).localeCompare(String(y))*dir;});}
+    const shown=limit?r.slice(0,limit):r;   // sort the full set, render only the first `limit` for speed
+    el.innerHTML=`<thead><tr>${cols.map(c=>`<th data-k="${c[0]}">${c[1]}${sortK===c[0]?(dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>`+
+      `<tbody>${shown.map(row=>`<tr>${cols.map(c=>{const f=fmts[c[0]];const v=row[c[0]];return `<td>${f?f(v,row):(v==null?'—':v)}</td>`;}).join('')}</tr>`).join('')}</tbody>`;
+    el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortK===k)dir=-dir;else{sortK=k;dir=1;}render();});
+  };render();
+}
+
+buildNav();render();
+window.addEventListener('resize',()=>charts.forEach(c=>c.resize()));
+</script>
+</body>
+</html>
