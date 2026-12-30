@@ -62,43 +62,77 @@ Built with **Python, FastAPI, React, and TypeScript**, the platform combines sta
 
 ## System Architecture
 
-The platform follows a modular frontend–backend architecture.
+The platform uses a modular **client–server architecture**, separating the user interface, API services, analytical processing, and data management into distinct layers.
 
-```text
-                  USER
-                   |
-                   v
-        +----------------------+
-        |   React Dashboard    |
-        |  TypeScript + Vite   |
-        +----------------------+
-                   |
-              REST API
-                   |
-                   v
-        +----------------------+
-        |      FastAPI         |
-        |    API Endpoints     |
-        +----------------------+
-                   |
-                   v
-        +----------------------+
-        |   Analytics Engine   |
-        |                      |
-        |  Statistical Models  |
-        |  ML Algorithms       |
-        |  Trend Analysis      |
-        +----------------------+
-                   |
-                   v
-        +----------------------+
-        |     Data Layer       |
-        |                      |
-        |  Crime Dataset       |
-        |  Geographic Data     |
-        |  Precomputed Results |
-        +----------------------+
+```mermaid
+flowchart TB
+    USER(["👤 User"])
+
+    subgraph PRESENTATION["PRESENTATION LAYER"]
+        direction TB
+        UI["React + TypeScript<br/>Interactive Dashboard"]
+        VIZ["Apache ECharts<br/>Charts · Maps · Analytics"]
+        UI --> VIZ
+    end
+
+    subgraph SERVICE["API SERVICE LAYER"]
+        direction TB
+        API["FastAPI<br/>REST API"]
+        ROUTES["API Endpoints<br/>Overview · Districts · Trends"]
+        CACHE["Analytics Cache<br/>Precomputed Results"]
+        API --> ROUTES --> CACHE
+    end
+
+    subgraph ANALYTICS["ANALYTICS ENGINE"]
+        direction LR
+        STAT["Statistical Analysis<br/>Gini · Lorenz · Pareto"]
+        ML["Machine Learning<br/>K-Means · PCA"]
+        TREND["Trend Intelligence<br/>MCO · Divergence · MAD"]
+    end
+
+    subgraph DATA["DATA LAYER"]
+        direction LR
+        CRIME[("Crime Dataset<br/>2016–2023")]
+        GEO[("Geographical Data<br/>DOSM Boundaries")]
+        PRE["Processed Data<br/>Analytical Outputs"]
+    end
+
+    USER --> UI
+    VIZ <-->|"API Requests / JSON Responses"| API
+    CACHE --> STAT
+    CACHE --> ML
+    CACHE --> TREND
+    CRIME --> STAT
+    CRIME --> ML
+    CRIME --> TREND
+    GEO --> TREND
+    STAT --> PRE
+    ML --> PRE
+    TREND --> PRE
+
+    classDef user fill:#172033,stroke:#D6AD60,color:#F8F5EE,stroke-width:2px
+    classDef frontend fill:#172B46,stroke:#5B9BD5,color:#FFFFFF
+    classDef api fill:#263A50,stroke:#69B7C8,color:#FFFFFF
+    classDef analytics fill:#3A304A,stroke:#B69ADB,color:#FFFFFF
+    classDef data fill:#3A3425,stroke:#D6AD60,color:#FFFFFF
+
+    class USER user
+    class UI,VIZ frontend
+    class API,ROUTES,CACHE api
+    class STAT,ML,TREND analytics
+    class CRIME,GEO,PRE data
 ```
+
+### Architecture Overview
+
+| Layer | Responsibility |
+|---|---|
+| Presentation | Displays interactive dashboards, charts, maps, and analytical findings. |
+| API Service | Handles frontend requests and delivers analytical results through REST endpoints. |
+| Analytics Engine | Performs statistical analysis, machine learning, and crime trend investigation. |
+| Data Layer | Supplies recorded crime data, geographical boundaries, and processed analytical outputs. |
+
+**Processing strategy:** Analytical results are precomputed and cached during backend startup. This reduces repeated calculations and allows the API to serve dashboard requests efficiently.
 
 ### Data Processing Workflow
 
