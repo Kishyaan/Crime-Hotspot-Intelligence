@@ -66,61 +66,55 @@ The platform uses a modular **client–server architecture**, separating the use
 
 ```mermaid
 flowchart TB
-    USER(["👤 User"])
+    U(["USER"])
 
     subgraph PRESENTATION["PRESENTATION LAYER"]
-        direction TB
-        UI["React + TypeScript<br/>Interactive Dashboard"]
-        VIZ["Apache ECharts<br/>Charts · Maps · Analytics"]
-        UI --> VIZ
+        FE["React + TypeScript<br/>Vite Dashboard"]
+        VIZ["ECharts<br/>Interactive Visualisations"]
+        FE --> VIZ
     end
 
-    subgraph SERVICE["API SERVICE LAYER"]
-        direction TB
+    subgraph APPLICATION["APPLICATION LAYER"]
         API["FastAPI<br/>REST API"]
-        ROUTES["API Endpoints<br/>Overview · Districts · Trends"]
-        CACHE["Analytics Cache<br/>Precomputed Results"]
-        API --> ROUTES --> CACHE
+        CACHE[("Cached Analytics Bundle")]
+        API <--> CACHE
     end
 
     subgraph ANALYTICS["ANALYTICS ENGINE"]
-        direction LR
-        STAT["Statistical Analysis<br/>Gini · Lorenz · Pareto"]
-        ML["Machine Learning<br/>K-Means · PCA"]
-        TREND["Trend Intelligence<br/>MCO · Divergence · MAD"]
+        PREP["Data Processing"]
+        STAT["Statistical Analysis"]
+        ML["Machine Learning"]
+        TREND["Trend & Divergence Analysis"]
+        PREP --> STAT
+        PREP --> ML
+        PREP --> TREND
     end
 
     subgraph DATA["DATA LAYER"]
-        direction LR
-        CRIME[("Crime Dataset<br/>2016–2023")]
-        GEO[("Geographical Data<br/>DOSM Boundaries")]
-        PRE["Processed Data<br/>Analytical Outputs"]
+        CRIME[("District Crime Dataset")]
+        GEO[("DOSM Geographic Data")]
     end
 
-    USER --> UI
-    VIZ <-->|"API Requests / JSON Responses"| API
-    CACHE --> STAT
-    CACHE --> ML
-    CACHE --> TREND
-    CRIME --> STAT
-    CRIME --> ML
-    CRIME --> TREND
-    GEO --> TREND
-    STAT --> PRE
-    ML --> PRE
-    TREND --> PRE
+    U --> FE
+    VIZ -->|"API Requests"| API
+    CACHE -->|"Computed Results"| VIZ
+    CRIME --> PREP
+    GEO --> PREP
+    STAT --> CACHE
+    ML --> CACHE
+    TREND --> CACHE
 
-    classDef user fill:#172033,stroke:#D6AD60,color:#F8F5EE,stroke-width:2px
-    classDef frontend fill:#172B46,stroke:#5B9BD5,color:#FFFFFF
-    classDef api fill:#263A50,stroke:#69B7C8,color:#FFFFFF
-    classDef analytics fill:#3A304A,stroke:#B69ADB,color:#FFFFFF
-    classDef data fill:#3A3425,stroke:#D6AD60,color:#FFFFFF
+    classDef frontend fill:#172B45,stroke:#5B8DB8,color:#FFFFFF
+    classDef backend fill:#252D3B,stroke:#8496AD,color:#FFFFFF
+    classDef analytics fill:#40351F,stroke:#C6A45C,color:#FFFFFF
+    classDef data fill:#202C29,stroke:#6C9B83,color:#FFFFFF
+    classDef user fill:#C6A45C,stroke:#E8D5A5,color:#101820
 
-    class USER user
-    class UI,VIZ frontend
-    class API,ROUTES,CACHE api
-    class STAT,ML,TREND analytics
-    class CRIME,GEO,PRE data
+    class U user
+    class FE,VIZ frontend
+    class API,CACHE backend
+    class PREP,STAT,ML,TREND analytics
+    class CRIME,GEO data
 ```
 
 ### Architecture Overview
