@@ -4,8 +4,6 @@
 
 > Analyses *recorded* crime only. No per-capita rates, no causation, no safe/dangerous labels.
 
-![Overview](docs/img/overview.png)
-
 ---
 
 ## Highlights
@@ -18,7 +16,6 @@
 
 | | |
 |---|---|
-| ![Archetypes](docs/img/archetypes.png) | ![MCO](docs/img/mco.png) |
 
 ---
 
@@ -59,8 +56,6 @@ backend/           Python — API + analytics + data
 frontend/          React + Vite + TypeScript dashboard (6 pages, ECharts)
   src/             Components, pages, services, hooks
 ```
-
-![Divergence](docs/img/divergence.png)
 
 ---
 
